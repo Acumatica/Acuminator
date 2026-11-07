@@ -29,6 +29,18 @@ namespace Acuminator.Vsix.ToolWindows.CodeMap
 {
 	public partial class CodeMapWindowViewModel : ToolWindowViewModelBase
 	{
+		private long CodeMapRequestID
+		{
+			get => field;
+			set 
+			{
+				unchecked 
+				{
+					field = value;
+				}
+			}
+		}
+
 		private readonly CodeMapDteEventsObserver _dteEventsObserver;
 		private CancellationTokenSource? _cancellationTokenSource;
 
@@ -256,6 +268,7 @@ namespace Acuminator.Vsix.ToolWindows.CodeMap
 			cancellationTokenSourceToDispose?.CancelSafely();
 			cancellationTokenSourceToDispose?.Dispose();
 
+			CodeMapRequestID++;
 			DocumentModel = null;
 
 			if (Workspace != null)
@@ -317,6 +330,7 @@ namespace Acuminator.Vsix.ToolWindows.CodeMap
 			if (activeDocument == null)
 				return;
 
+			CodeMapRequestID++;
 			DocumentModel = new DocumentModel(activeWpfTextView, activeDocument);
 			await BuildCodeMapAsync();
 		}
@@ -357,6 +371,8 @@ namespace Acuminator.Vsix.ToolWindows.CodeMap
 			var documentModelSnapshot = DocumentModel;
 			Document? oldDocument = documentModelSnapshot?.Document;
 			SyntaxNode? oldRoot = documentModelSnapshot?.Root;
+			
+			long codeMapRequestIdForThisWorkspaceChanges = ++CodeMapRequestID;
 
 			if (changedDocument == null || oldDocument == null)
 			{
@@ -381,6 +397,9 @@ namespace Acuminator.Vsix.ToolWindows.CodeMap
 						? CodeMapRefreshMode.Clear
 						: CodeMapRefreshMode.Recalculate;
 
+					if (codeMapRequestIdForThisWorkspaceChanges != CodeMapRequestID)
+						return;     // A new workspace change has been triggered while this one was being processed. Discard the result of this workspace change.
+
 					if (newRoot != null && Tree != null)
 					{
 						recalculateCodeMapMode = await DocChangesClassifier.ShouldRefreshCodeMapAsync(oldDocument, newRoot,
@@ -396,12 +415,16 @@ namespace Acuminator.Vsix.ToolWindows.CodeMap
 			else
 				recalculateCodeMapMode = CodeMapRefreshMode.Recalculate;
 
-			if (recalculateCodeMapMode == CodeMapRefreshMode.NoRefresh || !ReferenceEquals(documentModelSnapshot, DocumentModel))	// discard stale document model
+			if (recalculateCodeMapMode == CodeMapRefreshMode.NoRefresh || !ReferenceEquals(documentModelSnapshot, DocumentModel) ||
+				codeMapRequestIdForThisWorkspaceChanges != CodeMapRequestID)    // discard stale document model
+			{
 				return;
+			}
 
 			await ClearCodeMapAsync();
 
-			if (recalculateCodeMapMode == CodeMapRefreshMode.Recalculate && DocumentModel?.WpfTextView is { } documentWpfTextView)
+			if (recalculateCodeMapMode == CodeMapRefreshMode.Recalculate && DocumentModel?.WpfTextView is { } documentWpfTextView &&
+				codeMapRequestIdForThisWorkspaceChanges == CodeMapRequestID)
 			{
 				DocumentModel = new DocumentModel(documentWpfTextView, changedDocument);
 				var buildCodeMapAction = () => BuildCodeMapAsync();
