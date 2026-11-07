@@ -9,8 +9,8 @@ using System.Threading.Tasks;
 
 using Acuminator.Utilities.Common;
 using Acuminator.Utilities.Roslyn.ProjectSystem;
-using Acuminator.Vsix.Utilities;
 using Acuminator.Vsix.ToolWindows.CodeMap.Filter;
+using Acuminator.Vsix.Utilities;
 
 using Community.VisualStudio.Toolkit;
 
@@ -64,7 +64,6 @@ namespace Acuminator.Vsix.ToolWindows.CodeMap
 				if (!ReferenceEquals(_documentModel, value))
 				{
 					_documentModel = value;
-					NotifyPropertyChanged();
 					NotifyPropertyChanged();
 				}
 			}
@@ -299,7 +298,7 @@ namespace Acuminator.Vsix.ToolWindows.CodeMap
 		[SuppressMessage("Usage", "VSTHRD003:Avoid awaiting foreign Tasks", Justification = "Task is part of implementation")]
 		private async Task RefreshCodeMapInternalAsync(Task<IWpfTextView?>? activeWpfTextViewTask, Document? activeDocument = null)
 		{
-			ClearCodeMap();
+			await ClearCodeMapAsync();
 			var currentWorkspace = await AcuminatorVSPackage.Instance.GetVSWorkspaceAsync();
 
 			if (currentWorkspace == null)
@@ -325,46 +324,34 @@ namespace Acuminator.Vsix.ToolWindows.CodeMap
 		[SuppressMessage("Usage", "VSTHRD100:Avoid async void methods", Justification = "Method is event handler")]
 		private async void OnWorkspaceChanged(object sender, WorkspaceChangeEventArgs e)
 		{
-			if (e?.DocumentId == null || sender is not Workspace newWorkspace || Document == null)
+			var documentSnapshot = Document;
+
+			if (e?.DocumentId == null || sender is not Workspace newWorkspace || documentSnapshot == null)
 				return;
 
-			if (!ThreadHelper.CheckAccess())
+			if (!IsVisible || e.IsActiveDocumentCleared(documentSnapshot))
 			{
-				await AcuminatorVSPackage.JTF.SwitchToMainThreadAsync();
-			}
-
-			if (!IsVisible || e.IsActiveDocumentCleared(Document))
-			{
-				ClearCodeMap();
+				await ClearCodeMapAsync();
 				return;
 			}
-			else if (e.IsActiveDocumentChanged(Document))
+			else if (e.IsActiveDocumentChanged(documentSnapshot))
 			{
 				return;
 			}
-			else if (e.IsDocumentTextChanged(Document))
+			else if (e.IsDocumentTextChanged(documentSnapshot))
 			{
-				await HandleWorkspaceChangesAsync(newWorkspace, e.NewSolution, e.DocumentId, onlyActiveDocumentWasChanged: true)
-						.ConfigureAwait(false);
+				await HandleWorkspaceChangesAsync(newWorkspace, e.NewSolution, e.DocumentId, onlyActiveDocumentWasChanged: true);
 			}
-			else if (Document?.Project is { } project &&
-					(project.Id == e.ProjectId || !project.IsFullyLoadedProject()) &&
+			else if (documentSnapshot?.Project is { } project && (project.Id == e.ProjectId || !project.IsFullyLoadedProject()) &&
 					(e.IsProjectStatusInSolutionChanged() || e.IsProjectMetadataChanged()))
 			{
-				await HandleWorkspaceChangesAsync(newWorkspace, e.NewSolution, Document?.Id, onlyActiveDocumentWasChanged: false)
-						.ConfigureAwait(false);
+				await HandleWorkspaceChangesAsync(newWorkspace, e.NewSolution, documentSnapshot.Id, onlyActiveDocumentWasChanged: false);
 			}
 		}
 
 		private async Task HandleWorkspaceChangesAsync(Workspace newWorkspace, Microsoft.CodeAnalysis.Solution newSolution,
-													   DocumentId? activeDocumentID, bool onlyActiveDocumentWasChanged)
+													   DocumentId activeDocumentID, bool onlyActiveDocumentWasChanged)
 		{
-			if (activeDocumentID == null)
-			{
-				ClearCodeMap();
-				return;
-			}
-
 			Workspace = newWorkspace;
 			Document? changedDocument = newSolution.GetDocument(activeDocumentID);
 			var documentModelSnapshot = DocumentModel;
@@ -373,7 +360,7 @@ namespace Acuminator.Vsix.ToolWindows.CodeMap
 
 			if (changedDocument == null || oldDocument == null)
 			{
-				ClearCodeMap();
+				await ClearCodeMapAsync();
 				return;
 			}
 
@@ -412,7 +399,7 @@ namespace Acuminator.Vsix.ToolWindows.CodeMap
 			if (recalculateCodeMapMode == CodeMapRefreshMode.NoRefresh || !ReferenceEquals(documentModelSnapshot, DocumentModel))	// discard stale document model
 				return;
 
-			ClearCodeMap();
+			await ClearCodeMapAsync();
 
 			if (recalculateCodeMapMode == CodeMapRefreshMode.Recalculate && DocumentModel?.WpfTextView is { } documentWpfTextView)
 			{
@@ -422,8 +409,19 @@ namespace Acuminator.Vsix.ToolWindows.CodeMap
 			}
 		}
 
-		private void ClearCodeMap()
+		private async Task ClearCodeMapAsync()
 		{
+			if (!ThreadHelper.CheckAccess())
+				await AcuminatorVSPackage.JTF.SwitchToMainThreadAsync();
+
+			ClearCodeMapOnUiThread();
+		}
+
+		private void ClearCodeMapOnUiThread()
+		{
+			if (!ThreadHelper.CheckAccess())
+				return;
+
 			_cancellationTokenSource?.CancelSafely();
 			Tree?.Clear();
 			Tree = null;

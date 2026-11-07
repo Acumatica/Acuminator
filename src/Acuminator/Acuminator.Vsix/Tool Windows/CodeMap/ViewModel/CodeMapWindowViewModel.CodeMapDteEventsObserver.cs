@@ -6,11 +6,9 @@ using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.VisualStudio.Text.Editor;
-using Microsoft.VisualStudio.Shell;
 
 using Microsoft.CodeAnalysis;
 
-using Acuminator.Utilities;
 using Acuminator.Vsix.Utilities;
 using Acuminator.Utilities.Common;
 
@@ -99,7 +97,7 @@ namespace Acuminator.Vsix.ToolWindows.CodeMap
 
 				// Handle the case when active document is closed while Code Map tool window is opened and not pinned.
 				// In this case VS is not firing WindowActivated event. Therefore we clear Code Map in DocumentClosing DTE event
-				_codeMapViewModel.ClearCodeMap();
+				_codeMapViewModel.ClearCodeMapOnUiThread();
 				_codeMapViewModel.DocumentModel = null;
 			}
 
@@ -160,10 +158,21 @@ namespace Acuminator.Vsix.ToolWindows.CodeMap
 			/// <summary>
 			/// Solution events after closing. Clear up the document data.
 			/// </summary>
-			private void SolutionEvents_AfterClosing()
+			[SuppressMessage("Usage", "VSTHRD100:Avoid async void methods", Justification = "Event handler")]
+			private async void SolutionEvents_AfterClosing()
 			{
-				_codeMapViewModel.ClearCodeMap();
-				_codeMapViewModel.DocumentModel = null;
+				try
+				{
+					if (!ThreadHelper.CheckAccess())
+						await AcuminatorVSPackage.JTF.SwitchToMainThreadAsync();
+
+					_codeMapViewModel.ClearCodeMapOnUiThread();
+					_codeMapViewModel.DocumentModel = null;
+				}
+				catch (Exception e)
+				{
+					AcuminatorVSPackage.Instance.AcuminatorLogger.LogException(e, logOnlyFromAcuminatorAssemblies: false, Logger.LogMode.Warning);
+				}
 			}
 
 			private void WindowEvents_WindowActivated(EnvDTE.Window gotFocus, EnvDTE.Window lostFocus)
@@ -184,7 +193,7 @@ namespace Acuminator.Vsix.ToolWindows.CodeMap
 					return;
 				else if (gotFocus.Document.Language != Constants.CSharp.LegacyLanguageName)
 				{
-					_codeMapViewModel.ClearCodeMap();
+					_codeMapViewModel.ClearCodeMapOnUiThread();
 					return;
 				}
 				else if (gotFocus.Document.FullName == lostFocus?.Document?.FullName ||
