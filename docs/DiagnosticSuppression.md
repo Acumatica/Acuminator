@@ -17,7 +17,7 @@
 
 Sometimes you know better than an automatic code analyzer. You may have a good reason to ignore a diagnostic and want to let the analyzer know.
 
-Acuminator supports two external ways to suppress diagnostics:
+Acuminator supports all standard .NET mechanisms to suppress Acuminator diagnostics:
 
  - Use of the Visual Studio suppression mechanisms, such as the compiler pragma directives and the
 [`System.Diagnostics.CodeAnalysis.SuppressMessage`](https://docs.microsoft.com/en-us/dotnet/api/system.diagnostics.codeanalysis.suppressmessageattribute?view=netframework-4.8) attribute. 
