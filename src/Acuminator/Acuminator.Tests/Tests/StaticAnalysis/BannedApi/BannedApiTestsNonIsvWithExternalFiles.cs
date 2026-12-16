@@ -1,5 +1,4 @@
 ﻿#nullable enable
-
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
@@ -63,5 +62,16 @@ namespace Acuminator.Tests.Tests.StaticAnalysis.BannedApi
 					"Math.Round uses Bankers Rounding by default, which rounds to the closest even number. Usually, this is not the desired rounding behavior. Use Math.Round overload with MidpointRounding parameter to explicitly specify the desired rounding behavior."),
 				Descriptors.PX1099_ForbiddenApiUsage_WithReason.CreateFor(24, 18, Resources.PX1099Title_MethodFormatArg, "System.Math.Round(decimal)",
 					"Math.Round uses Bankers Rounding by default, which rounds to the closest even number. Usually, this is not the desired rounding behavior. Use Math.Round overload with MidpointRounding parameter to explicitly specify the desired rounding behavior."));
+
+		[Theory]
+		[EmbeddedFileData("ForbiddenBaseType.cs")]
+		public virtual async Task ForbiddenBaseType(string source) =>
+			await VerifyCSharpDiagnosticAsync(source,
+				Descriptors.PX1099_ForbiddenApiUsage_WithReason.CreateFor(6, 40, Resources.PX1099Title_TypeFormatArg,
+																		  "System.SystemException",
+																		  "SystemException usage is forbidden in Acumatica customizations."),
+				Descriptors.PX1099_ForbiddenApiUsage_WithReason.CreateFor(15, 14, Resources.PX1099Title_TypeFormatArg,
+																		  "System.SystemException",
+																		  "SystemException usage is forbidden in Acumatica customizations."));
 	}
 }

@@ -6,6 +6,7 @@ T:System.Diagnostics-ProcessStartInfo ISV ProcessStartInfo usage is forbidden in
 T:System-Environment General
 T:System.IO-File ISV File usage is forbidden in Acumatica customizations.
 T:System-GC ISV Access to garbage collector is forbidden in Acumatica customizations.
+T:System-SystemException General SystemException usage is forbidden in Acumatica customizations.
 T:System-OperatingSystem General OperatingSystem usage is forbidden in Acumatica customizations.
 T:System.Reflection-MethodInfo ISV Reflection usage is forbidden in Acumatica customizations.
 T:PX.Common-WebConfig ISV Access to WebConfig type is forbidden in Acumatica customizations.
