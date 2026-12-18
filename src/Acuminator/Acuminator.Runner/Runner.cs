@@ -62,8 +62,8 @@ namespace Acuminator.Runner
 
 			if (useNonInteractiveMode)
 			{
-				var interactiveValidationResult = await RunValidationAsync(CancellationToken.None).ConfigureAwait(false);
-				return interactiveValidationResult;
+				var nonInteractiveValidationResult = await RunValidationAsync(CancellationToken.None).ConfigureAwait(false);
+				return nonInteractiveValidationResult;
 			}
 			else
 			{

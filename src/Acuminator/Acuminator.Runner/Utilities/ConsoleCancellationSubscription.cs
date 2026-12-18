@@ -28,6 +28,7 @@ namespace Acuminator.Runner.Utilities
 			_logger = logger;
 			_logger?.Debug("Subscribing on Console cancellation events.");
 			_canBeSubscribed = !Console.IsInputRedirected;
+			bool wasTreatControlCAsInputSetSuccessfully = false;
 
 			try
 			{
@@ -39,6 +40,8 @@ namespace Acuminator.Runner.Utilities
 
 				_oldTreatControlCAsInput = Console.TreatControlCAsInput;
 				Console.TreatControlCAsInput = false;
+				wasTreatControlCAsInputSetSuccessfully = true;
+
 				Console.CancelKeyPress += Console_CancelKeyPress;
 
 				// Initialize cancellation token source only after the successful subscription
@@ -48,6 +51,13 @@ namespace Acuminator.Runner.Utilities
 			{
 				_logger?.Warning(subscribeToCancellationException, "Failed to subscribe to the interactive console cancellation.");
 				_canBeSubscribed = false;
+
+				// Restore the original value of TreatControlCAsInput if it was changed successfully
+				if (wasTreatControlCAsInputSetSuccessfully)
+				{
+					Console.TreatControlCAsInput = _oldTreatControlCAsInput;
+				}
+
 				return;
 			}
 		}
