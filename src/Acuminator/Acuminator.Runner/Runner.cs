@@ -52,8 +52,15 @@ namespace Acuminator.Runner
 				return Task.FromResult(RunResult.RunTimeError);
 
 			Log.Logger = logger;
+			bool useNonInteractiveMode = commandLineOptions.UseNonInteractiveMode;
 
-			if (commandLineOptions.UseNonInteractiveMode)
+			if (Console.IsInputRedirected)
+			{
+				logger.Information("Cannot subscribe to the interactive console cancellation. Console input stream was redirected.");
+				useNonInteractiveMode = true;
+			}
+
+			if (useNonInteractiveMode)
 			{
 				return RunValidation(CancellationToken.None);
 			}

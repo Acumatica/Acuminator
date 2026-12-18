@@ -28,6 +28,12 @@ namespace Acuminator.Runner.Utilities
 
 			try
 			{
+				if (Console.IsInputRedirected)
+				{
+					_logger?.Information("Cannot subscribe to the interactive console cancellation. Console input stream was redirected.");
+					return;
+				}
+
 				_oldTreatControlCAsInput = Console.TreatControlCAsInput;
 				Console.TreatControlCAsInput = false;
 				Console.CancelKeyPress += Console_CancelKeyPress;
