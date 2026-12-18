@@ -198,6 +198,9 @@
   <data name="ObtainingRoslynCompilationDataForTheProjectDebug" xml:space="preserve">
     <value>Obtaining Roslyn compilation data for the project "{ProjectName}".</value>
   </data>
+  <data name="PartiallyLoadedCodeSourceAtPathStatusMessage" xml:space="preserve">
+    <value>The code source "{CodeSourcePath}" was loaded with {FailuresCount} error(s). Some projects may not have been loaded correctly, so the report may be incomplete.</value>
+  </data>
   <data name="ProjectDoesNotReferenceAcumaticaPlatformValidationError" xml:space="preserve">
     <value>The {ProjectName} project does not reference Acumatica Framework. Validation can not be performed</value>
   </data>
