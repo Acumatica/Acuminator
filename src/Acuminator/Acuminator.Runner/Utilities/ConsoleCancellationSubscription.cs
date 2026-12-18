@@ -12,7 +12,9 @@ namespace Acuminator.Runner.Utilities
 		private bool _isDisposed;
 		private readonly CancellationTokenSource? _cancellationTokenSource;
 		private readonly ILogger? _logger;
-		private bool _oldTreatControlCAsInput;
+
+		private readonly bool _canBeSubscribed;
+		private readonly bool _oldTreatControlCAsInput;
 
 		public CancellationToken CancellationToken =>
 			_isDisposed
@@ -25,10 +27,11 @@ namespace Acuminator.Runner.Utilities
 		{
 			_logger = logger;
 			_logger?.Debug("Subscribing on Console cancellation events.");
+			_canBeSubscribed = !Console.IsInputRedirected;
 
 			try
 			{
-				if (Console.IsInputRedirected)
+				if (!_canBeSubscribed)
 				{
 					_logger?.Information("Cannot subscribe to the interactive console cancellation. Console input stream was redirected.");
 					return;
@@ -37,20 +40,21 @@ namespace Acuminator.Runner.Utilities
 				_oldTreatControlCAsInput = Console.TreatControlCAsInput;
 				Console.TreatControlCAsInput = false;
 				Console.CancelKeyPress += Console_CancelKeyPress;
+
+				// Initialize cancellation token source only after the successful subscription
+				_cancellationTokenSource = new CancellationTokenSource();
 			}
 			catch (Exception subscribeToCancellationException)
 			{
 				_logger?.Warning(subscribeToCancellationException, "Failed to subscribe to the interactive console cancellation.");
+				_canBeSubscribed = false;
 				return;
 			}
-
-			// Initialize cancellation token source only after the successful subscription
-			_cancellationTokenSource = new CancellationTokenSource();
 		}
 
 		private void Console_CancelKeyPress(object sender, ConsoleCancelEventArgs e)
 		{
-			if (_cancellationTokenSource == null || _isDisposed)
+			if (_cancellationTokenSource == null || _cancellationTokenSource.IsCancellationRequested || !_canBeSubscribed || _isDisposed)
 				return;
 
 			string keyCombination = e.SpecialKey == ConsoleSpecialKey.ControlC
@@ -58,8 +62,15 @@ namespace Acuminator.Runner.Utilities
 				: "Ctrl + Break";
 
 			_logger?.Warning("Cancelling the validation because {KeyCombination} was pressed.", keyCombination);
-			
-			_cancellationTokenSource.Cancel();
+
+			try
+			{
+				_cancellationTokenSource.Cancel();
+			}
+			catch (ObjectDisposedException)
+			{
+			}
+
 			e.Cancel = true;
 		}
 
@@ -71,8 +82,12 @@ namespace Acuminator.Runner.Utilities
 			try
 			{
 				_logger?.Debug("Disposing the console cancellation subscription.");
-				Console.CancelKeyPress -= Console_CancelKeyPress;
-				Console.TreatControlCAsInput = _oldTreatControlCAsInput;
+
+				if (_canBeSubscribed)
+				{
+					Console.CancelKeyPress -= Console_CancelKeyPress;
+					Console.TreatControlCAsInput = _oldTreatControlCAsInput;
+				}
 
 				_cancellationTokenSource?.Dispose();
 				_isDisposed = true;
