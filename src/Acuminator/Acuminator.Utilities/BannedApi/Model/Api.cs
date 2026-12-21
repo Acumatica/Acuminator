@@ -44,13 +44,12 @@ namespace Acuminator.Utilities.BannedApi.Model
 
 		internal Api(ISymbol apiSymbol, ApiBanKind apiBanKind, string? apiBanReason)
 		{
-			Kind	   = apiSymbol.CheckIfNull().GetApiKind();
-			BanKind	   = apiBanKind;
-			BanReason  = apiBanReason.NullIfWhiteSpace();
-			DocID	   = apiSymbol.GetDocumentationCommentId().NullIfWhiteSpace() ??
-						 throw new InvalidOperationException($"Failed to get Doc ID for symbol {apiSymbol.ToString()}");
-			FullName   = DocID.Substring(NameOffset);
-			Namespace  = apiSymbol.ContainingNamespace?.ToString() ?? string.Empty;
+			Kind	  = apiSymbol.CheckIfNull().GetApiKind();
+			BanKind	  = apiBanKind;
+			BanReason = apiBanReason.NullIfWhiteSpace();
+			DocID	  = GetDocIdForSymbol(apiSymbol, Kind);
+			FullName  = DocID.Substring(NameOffset);
+			Namespace = apiSymbol.ContainingNamespace?.ToString() ?? string.Empty;
 
 			AllContainingTypes = apiSymbol is INamespaceSymbol
 				? ImmutableArray<string>.Empty
@@ -84,6 +83,21 @@ namespace Acuminator.Utilities.BannedApi.Model
 			}
 
 			RawApiData = GetRawApiData();
+		}
+
+		private string GetDocIdForSymbol(ISymbol apiSymbol, ApiKind apiKind)
+		{
+			string docID = apiSymbol.GetDocumentationCommentId().NullIfWhiteSpace() ??
+						   throw new InvalidOperationException($"Failed to get Doc ID for symbol {apiSymbol.ToString()}");
+
+			bool hasError = apiSymbol.Kind == SymbolKind.ErrorType ||
+							docID[0] == ApiConstants.Format.Chars.ErrorDocIdPrefix;
+			if (hasError)
+			{
+				docID = apiKind.GetDocIdPrefixChar() + docID.Substring(1);
+			}
+
+			return docID;
 		}
 
 		private string GetRawApiData()
