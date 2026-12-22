@@ -19,6 +19,8 @@
 			{
 				public const char NamespaceSeparator = '-';
 				public const char NestedTypesSeparator = '+';
+
+				public const char ErrorDocIdPrefix = '!';
 			}
 
 			public static class Strings
