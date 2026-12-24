@@ -6,8 +6,9 @@ The name of the executable file is `Acuminator.Runner.exe`.
 
 You can find the latest version of Acuminator Console Runner executables in the ZIP file attached to each release of Acuminator on GitHub: https://github.com/Acumatica/Acuminator/releases.
 
-Acuminator Console Runner supports analysis of .NET solutions (*.sln*) and projects (*.csproj*). The tool requires .NET Framework 4.8 runtime to run. The MSBuild should be installed on the machine running the analysis.
-The runner needs MSBuild from Visual Studio or Build Tools to analyze projects that target .NET Framework and use the old style of project file (.csproj files written in the old project file format). The .NET SDK is required to check project targeting .NET Framework, .NET Core, or .NET runtimes and using SDK-style project file format.
+Acuminator Console Runner supports analysis of .NET solutions (*.sln*) and projects (*.csproj*). The tool requires .NET 10.0 runtime to run. The MSBuild should be installed on the machine running the analysis.
+The runner needs MSBuild from Visual Studio or Build Tools to analyze projects that target .NET Framework and use the old style of project file (.csproj files written in the old project file format). 
+The .NET SDK is required to check project targeting .NET Framework, .NET Core, or .NET runtimes and using SDK-style project file format.
 
 ## Analysis
 
@@ -22,8 +23,8 @@ Among the things checked by Acuminator are:
 
 You can find the list of all Acuminator diagnostics in this [summary](./Summary.md).
 
-Acuminator also provides its own mechanism for diagnostics suppression, which allows developers to selectively suppress specific diagnostics in their code. This is useful when a particular diagnostic is not applicable or when a developer has a valid reason
-to ignore it. The suppression mechanism can be applied via comments in the code or through special Acuminator suppression files.
+Acuminator also provides its own mechanism for diagnostics suppression, which allows developers to selectively suppress specific diagnostics in their code. This is useful when a particular diagnostic 
+is not applicable or when a developer has a valid reason to ignore it. The suppression mechanism can be applied via comments in the code or through special Acuminator suppression files.
 
 ## Exit Codes
 
@@ -44,7 +45,8 @@ The exit codes `2` and `4` indicate that the analysis was interrupted or failed 
 
 ## Command Line Arguments
 
-The Acuminator Console Runner provides several command line arguments to configure its code analysis and the format of the generated report. Run the tool with `--help` argument to see the documentation for all supported command line arguments in the console.
+The Acuminator Console Runner provides several command line arguments to configure its code analysis and the format of the generated report. Run the tool with `--help` argument to see the documentation 
+for all supported command line arguments in the console.
 
 All command line arguments can be divided into the following three groups:
 - Code analysis arguments: These arguments control how the code analysis is performed.
@@ -101,11 +103,13 @@ To run Acuminator analysis in a plain text format with default code analysis set
 ```console
 Acuminator.Runner.exe "..\..\..\..\..\Samples\PX.Objects.HackathonDemo\PX.Objects.HackathonDemo\PX.Objects.HackathonDemo.csproj"
 ```
-This command does not specify any grouping for diagnostics, so they will be outputted in a flat ordered list for each analyzed project. Note, that if you run the analysis for the C# solution, diagnostics will always be grouped by project. 
+This command does not specify any grouping for diagnostics, so they will be outputted in a flat ordered list for each analyzed project. Note, that if you run the analysis for the C# solution, 
+diagnostics will always be grouped by project. 
 
 ## Acuminator Console Runner and Different .Net Runtimes
 
-Currently, Acuminator Console Runner is based on .NET Framework runtime. However, the runner should be able to analyze projects targeting modern .NET runtimes thanks to the out-of-process load of the project information done by the `Microsoft.CodeAnalysis.Workspaces.MSBuild` library via `MSBuildWorkspace` API.
+Currently, Acuminator Console Runner is based on .NET 10.0 runtime. However, the runner should be able to analyze projects targeting different .NET runtimes including .Net Framework thanks
+to the out-of-process load of the project information done by the `Microsoft.CodeAnalysis.Workspaces.MSBuild` library via `MSBuildWorkspace` API.
 Starting from `Microsoft.CodeAnalysis.Workspaces.MSBuild` version 4.9, this library provides an internal out-of-process mechanism to load the project using a version of MSBuild corresponding to project file's format:
  - For the legacy C# project format, it uses MSBuild targeting .NET Framework.
  - For SDK style projects, it uses MSBuild from .NET SDK.

@@ -4,7 +4,7 @@
 		<AssemblyTitle>Acuminator.Runner</AssemblyTitle>
 		<AssemblyName>Acuminator.Runner</AssemblyName>
 		<OutputType>Exe</OutputType>
-		<TargetFramework>net48</TargetFramework>
+		<TargetFramework>net10.0</TargetFramework>
 		<Deterministic>True</Deterministic>
 		<LangVersion>13.0</LangVersion>
 		<Version>4.1.0</Version>
@@ -45,6 +45,7 @@
 	</ItemGroup>
 	<ItemGroup>
 		<PackageReference Include="CommandLineParser" Version="2.9.1" />
+		<PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.16" />
 		<PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.9.0" />
 		<PackageReference Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" Version="5.9.0" />
 		<PackageReference Include="Microsoft.CodeAnalysis.Workspaces.Common" Version="5.9.0" />
@@ -59,6 +60,7 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 		<PackageReference Include="System.Memory" Version="4.6.3" />
+		<PackageReference Include="System.Text.Json" Version="10.0.16" />
 	</ItemGroup>
 	<ItemGroup>
 	  <ProjectReference Include="..\Acuminator.Analyzers\Acuminator.Analyzers.csproj" />
