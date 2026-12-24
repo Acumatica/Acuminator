@@ -161,7 +161,9 @@ else
 
 # Without TreatNoTestsAsError vstest.console exits with 0 when the filter matches no tests,
 # for example after a typo in the test class name or with -NoBuild and a stale assembly.
-$vstestArguments += "--RunConfiguration.TreatNoTestsAsError=true"
+# The "--" separator must be a separate argument: vstest.console rejects "--RunConfiguration..." as one invalid argument 
+# because it actaully accepts an array of arguments. That what @( ... ) does, it's array literal syntax in PS.
+$vstestArguments += @("--", "RunConfiguration.TreatNoTestsAsError=true")
 
 & $vstestPath @vstestArguments
 
