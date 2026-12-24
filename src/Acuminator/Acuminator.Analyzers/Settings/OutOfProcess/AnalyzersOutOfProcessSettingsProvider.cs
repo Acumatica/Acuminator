@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.MemoryMappedFiles;
 using System.Linq;
+using System.Runtime.InteropServices;
 
 using Acuminator.Utilities;
 using Acuminator.Utilities.Common;
@@ -17,9 +18,11 @@ namespace Acuminator.Analyzers.Settings.OutOfProcess
 
 		private static MemoryMappedFile? _memoryMappedFile;
 
+		private static readonly bool _isRunningOnWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
+
 		public static CodeAnalysisSettings GetCodeAnalysisSettings(string? sharedMemoryName = null)
 		{
-			if (GlobalSettings.HostType == AnalysisHostType.Runner || SharedVsSettings.IsInsideVsProcess)
+			if (GlobalSettings.HostType == AnalysisHostType.Runner || SharedVsSettings.IsInsideVsProcess || !_isRunningOnWindows)
 				return GlobalSettings.AnalysisSettings;
 
 			EnsureSharedMemoryIsOpened(sharedMemoryName);
@@ -45,7 +48,7 @@ namespace Acuminator.Analyzers.Settings.OutOfProcess
 		public static (CodeAnalysisSettings AnalysisSettings, BannedApiSettings BannedApiSettings) GetCodeAnalysisAndBannedApiSettings(
 																										string? sharedMemoryName = null)
 		{
-			if (GlobalSettings.HostType == AnalysisHostType.Runner || SharedVsSettings.IsInsideVsProcess)
+			if (GlobalSettings.HostType == AnalysisHostType.Runner || SharedVsSettings.IsInsideVsProcess || !_isRunningOnWindows)
 				return (GlobalSettings.AnalysisSettings, GlobalSettings.BannedApiSettings);
 
 			EnsureSharedMemoryIsOpened(sharedMemoryName);
@@ -88,6 +91,14 @@ namespace Acuminator.Analyzers.Settings.OutOfProcess
 			{
 				string sharedMemorySlotName = sharedMemoryName.NullIfWhiteSpace()?.Trim() ?? SharedVsSettings.AcuminatorSharedMemorySlotName;
 				return MemoryMappedFile.OpenExisting(sharedMemorySlotName);
+			}
+			catch (NotSupportedException)
+			{
+				return null;
+			}
+			catch (UnauthorizedAccessException)
+			{
+				return null;
 			}
 			catch (FileNotFoundException)
 			{
