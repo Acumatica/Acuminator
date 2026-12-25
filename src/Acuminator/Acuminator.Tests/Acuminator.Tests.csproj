@@ -14,7 +14,6 @@
     <RestorePackagesPath>../../packages</RestorePackagesPath>
 </PropertyGroup>
   <PropertyGroup>
-    <PackageLicenseUrl>https://github.com/Acumatica/Acuminator/blob/dev/LICENSE</PackageLicenseUrl>
     <PackageProjectUrl>https://github.com/Acumatica/Acuminator</PackageProjectUrl>
     <RepositoryUrl>https://github.com/Acumatica/Acuminator</RepositoryUrl>
     <PackageReleaseNotes>https://github.com/Acumatica/Acuminator/blob/dev/docs/ReleaseNotes.md</PackageReleaseNotes>
@@ -42,6 +41,12 @@
   <PropertyGroup>
     <RunPostBuildEvent>OnBuildSuccess</RunPostBuildEvent>
   </PropertyGroup>
+  <ItemGroup>
+    <Content Include="..\..\..\LICENSE" Pack="True" CopyToOutputDirectory="PreserveNewest" PackagePath="\"/>
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Acuminator.Tests" />
+  </ItemGroup>
   <ItemGroup>
     <Reference Include="ExternalDependency">
       <HintPath>ExternalDependency\Dll\ExternalDependency.dll</HintPath>

@@ -7,7 +7,7 @@
     <summary>Code Analyzers for Acumatica Framework</summary>
     <authors>Acumatica</authors>
     <owners>Acumatica</owners>
-    <licenseUrl>https://github.com/Acumatica/Acuminator/blob/master/LICENSE</licenseUrl>
+    <license type="file">LICENSE</license>
     <projectUrl>https://github.com/Acumatica/Acuminator</projectUrl>
     <repository url="https://github.com/Acumatica/Acuminator" />
     <icon>packageIcon.png</icon>
@@ -24,5 +24,6 @@
     <file src="*.dll" target="analyzers\dotnet\cs" exclude="**\Microsoft.CodeAnalysis.*;**\System.Collections.Immutable.*;**\System.Reflection.Metadata.*;**\System.Composition.*" />
     <file src="tools\*.ps1" target="tools\" />
     <file src="packageIcon.png" target="" />
+    <file src="LICENSE" />
   </files>
 </package>

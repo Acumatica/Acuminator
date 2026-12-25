@@ -18,10 +18,10 @@
     <NoWarn>$(NoWarn);CS0168</NoWarn>
   </PropertyGroup>
   <PropertyGroup>
-    <PackageLicenseUrl>https://github.com/Acumatica/Acuminator/blob/dev/LICENSE</PackageLicenseUrl>
     <PackageProjectUrl>https://github.com/Acumatica/Acuminator</PackageProjectUrl>
     <RepositoryUrl>https://github.com/Acumatica/Acuminator</RepositoryUrl>
     <PackageReleaseNotes>https://github.com/Acumatica/Acuminator/blob/dev/docs/ReleaseNotes.md</PackageReleaseNotes>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
   </PropertyGroup>
   <PropertyGroup>
     <DebugType>embedded</DebugType>
@@ -33,6 +33,9 @@
   <ItemGroup>
     <None Remove="BannedApi\Data\AllowedApis.txt" />
     <None Remove="BannedApi\Data\BannedApis.txt" />
+  </ItemGroup>
+  <ItemGroup>
+	<Content Include="..\..\..\LICENSE" Pack="True" CopyToOutputDirectory="PreserveNewest" PackagePath="\"/>
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="BannedApi\Data\BannedApis.txt">
