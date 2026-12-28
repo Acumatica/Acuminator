@@ -13,6 +13,11 @@
 		<NeutralLanguage>en</NeutralLanguage>
 		<RestorePackagesPath>../../packages</RestorePackagesPath>
 	</PropertyGroup>
+	<!-- Applies to both Acuminator.Runner.exe and the .NET tool. If the .NET 10 runtime is not installed, run on the next installed major version of .NET.
+	     If the .NET 10 runtime is installed, it is used. -->
+	<PropertyGroup>
+		<RollForward>Major</RollForward>
+	</PropertyGroup>
 	<PropertyGroup>
 		<PackageProjectUrl>https://github.com/Acumatica/Acuminator</PackageProjectUrl>
 		<RepositoryUrl>https://github.com/Acumatica/Acuminator</RepositoryUrl>
@@ -27,7 +32,6 @@
 		<PackageIcon>packageIcon.png</PackageIcon>
 		<PackageReadmeFile>AcuminatorCLI.md</PackageReadmeFile>
 		<PackageLicenseFile>LICENSE</PackageLicenseFile>
-		<RollForward>Major</RollForward>
 	</PropertyGroup>
 	<ItemGroup>
 		<Content Include="..\..\..\LICENSE" CopyToOutputDirectory="PreserveNewest" Pack="True" PackagePath="\" Visible="False" />
