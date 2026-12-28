@@ -66,36 +66,35 @@ Acuminator Console Runner is distributed in two forms that are produced from the
 * A [.NET tool](https://learn.microsoft.com/en-us/dotnet/core/tools/global-tools) NuGet package `Acuminator.Runner` with the `acuminator` command.
 
 To create the .NET tool package with the `Release` configuration, run the following command from the repository root folder:
-```bash
-dotnet pack src\Acuminator\Acuminator.Runner\Acuminator.Runner.csproj -c Release -p:SolutionDir="<repo folder>\src\" -o "<output folder>"
+```powershell
+dotnet pack src\Acuminator\Acuminator.Runner\Acuminator.Runner.csproj -c Release -p:SolutionDir="<repo folder>\src/" -o "<output folder>"
 ```
 The `SolutionDir` property is required when you pack the project outside of the solution because the `Acuminator.Analyzers` project copies its assemblies to a folder relative to `$(SolutionDir)`.
+The value of `SolutionDir` must end with a path separator. Use the forward slash `/` for it, as in the command above. A trailing backslash right before the closing quote (`\"`) is treated
+as an escaped quote and breaks the command in `cmd.exe`, in bash, and in Windows PowerShell when the path contains spaces.
 
 ### Validating Packed Acuminator DotNet Tool
 
-To check the package locally before you publish it, you can install the tool from the output folder into a separate folder `<tool folder>`:
-https://learn.microsoft.com/en-us/dotnet/core/tools/local-tools-how-to-use
-
-First, you need to [create a tool manifest file](https://learn.microsoft.com/en-us/dotnet/core/tools/local-tools-how-to-use#create-a-manifest-file) in the `<tool folder>`. 
-You can create it by running the following command:
-```bash
-cd "<tool folder>"
-dotnet new tool-manifest
+To check the package locally before you publish it, pack it with a unique prerelease package version, for example, `4.1.0-local.1`. Increment the last number each time you pack the tool again.
+NuGet does not download a package again if a package with the same ID and version is already present in its cache. A unique version guarantees that you install the package that you have just packed.
+The `PackageVersion` property changes only the version of the package. The versions of the assemblies stay the same.
+```powershell
+dotnet pack src\Acuminator\Acuminator.Runner\Acuminator.Runner.csproj -c Release -p:SolutionDir="<repo folder>\src/" -p:PackageVersion="<package version>" -o "<output folder>"
 ```
 
-Then you can install the packed Acuminator tool from the output folder:
-```bash
-dotnet tool install Acuminator.Runner --tool-path "<tool folder>" --add-source "<output folder>"
+Install the packed tool from the output folder into a separate folder `<tool folder>`. The `--tool-path` option installs the tool into the specified folder instead of the global tools location:
+```powershell
+dotnet tool install Acuminator.Runner --tool-path "<tool folder>" --add-source "<output folder>" --version "<package version>"
 ```
 
-Run the Acuminator tool after the installation:
-```bash
-cd "<tool folder>"
+The installation creates the `acuminator.exe` executable in the `<tool folder>`. Run it to check the tool:
+```powershell
+& "<tool folder>\acuminator.exe" "<path to the analyzed solution or project>"
+```
 
-dotnet tool run acuminator "<path to the analyzed solution or project>"
-
-# Another option to run the tool
-dotnet acuminator "<path to the analyzed solution or project>"
+To check a repacked tool, update the tool in the `<tool folder>` to the new package version:
+```powershell
+dotnet tool update Acuminator.Runner --tool-path "<tool folder>" --add-source "<output folder>" --version "<new package version>"
 ```
 
 The .NET tool package is published to NuGet as a part of the release.

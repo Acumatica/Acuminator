@@ -83,7 +83,7 @@ All repository maintainers can easily use the same set of .NET tools and CI/CD p
 After you clone the repository on another machine, run `dotnet tool restore` to install the tools listed in the manifest. 
 
 #### Run Tool Once Without Installation
-Starting with `.NET 10.0.100`, you can run `acumintor` .NET tool without a permanent installation using the [dnx](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-tool-exec) command.
+Starting with `.NET 10.0.100`, you can run `acuminator` .NET tool without a permanent installation using the [dnx](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-tool-exec) command.
 ```bash 
 dnx Acuminator.Runner -- "<path to solution/project>"
 ```
