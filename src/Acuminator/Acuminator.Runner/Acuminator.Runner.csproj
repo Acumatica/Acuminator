@@ -18,6 +18,22 @@
 		<RepositoryUrl>https://github.com/Acumatica/Acuminator</RepositoryUrl>
 		<PackageReleaseNotes>https://github.com/Acumatica/Acuminator/blob/dev/docs/ReleaseNotes.md</PackageReleaseNotes>
 	</PropertyGroup>
+	<!-- .NET tool packaging. The regular build and publish still produce Acuminator.Runner.exe -->
+	<PropertyGroup>
+		<PackAsTool>true</PackAsTool>
+		<ToolCommandName>acuminator</ToolCommandName>
+		<PackageId>Acuminator.Runner</PackageId>
+		<PackageTags>acuminator;acumatica;analyzers;static-analysis;dotnet-tool</PackageTags>
+		<PackageIcon>packageIcon.png</PackageIcon>
+		<PackageReadmeFile>AcuminatorCLI.md</PackageReadmeFile>
+		<PackageLicenseFile>LICENSE</PackageLicenseFile>
+		<RollForward>Major</RollForward>
+	</PropertyGroup>
+	<ItemGroup>
+		<Content Include="..\..\..\LICENSE" CopyToOutputDirectory="PreserveNewest" Pack="True" PackagePath="\" Visible="False" />
+		<None Include="..\..\..\docs\AcuminatorCLI.md" Pack="True" PackagePath="\" Visible="False" />
+		<None Include="..\Acuminator.Analyzers\packageIcon.png" Pack="True" PackagePath="\" Visible="False" />
+	</ItemGroup>
 	<PropertyGroup>
 		<Company>Acumatica, Inc.</Company>
 		<Authors>$(Company)</Authors>	
@@ -40,6 +56,7 @@
 	<ItemGroup>
 	  <Content Include="Resources\acumatica.ico">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	    <Pack>False</Pack>
 	  </Content>
 	</ItemGroup>
 	<ItemGroup>
