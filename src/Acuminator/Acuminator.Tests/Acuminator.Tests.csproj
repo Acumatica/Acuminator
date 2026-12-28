@@ -45,9 +45,6 @@
     <Content Include="..\..\..\LICENSE" Pack="True" CopyToOutputDirectory="PreserveNewest" PackagePath="\"/>
   </ItemGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="Acuminator.Tests" />
-  </ItemGroup>
-  <ItemGroup>
     <Reference Include="ExternalDependency">
       <HintPath>ExternalDependency\Dll\ExternalDependency.dll</HintPath>
     </Reference>
