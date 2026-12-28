@@ -5,6 +5,8 @@
 * [Build preparation steps](#build-preparation-steps)  
 * [Acuminator Version Policy](#acuminator-version-policy)
 * [Preparing a New Release](#preparing-a-new-release)
+* [Packing Acuminator Console Runner as a DotNet Tool](#packing-acuminator-console-runner-as-a-dotnet-tool)
+   * [Validating Packed Acuminator DotNet Tool](#validating-packed-acuminator-dotnet-tool) 
    
 
 ## Build Preparation Steps
@@ -27,7 +29,7 @@ To build Acuminator, you need to perform the following preparatory steps:
    If the assembly files are not in the specified folder, copy them from the `bin` folder of the `Acuminator.Analyzers` and `Acuminator.Utilities` projects.
 5. Build the External Runner solution located in the `<repo folder>\src\Acuminator\Acuminator.Tests\ExternalRunner\src\ExternalRunner.sln` file. 
    This step required for some of the unit tests to pass.
-6. Set _Acuminator.Vsix_ as the startup project in Visual Studio to debug Acuminator in an experimental version of Visual Studio. You can learn more about experimantal instances of Visual Studio [here](https://learn.microsoft.com/en-us/visualstudio/extensibility/the-experimental-instance?view=vs-2022).
+6. Set _Acuminator.Vsix_ as the startup project in Visual Studio to debug Acuminator in an experimental version of Visual Studio. You can learn more about experimental instances of Visual Studio [here](https://learn.microsoft.com/en-us/visualstudio/extensibility/the-experimental-instance?view=visualstudio).
 
 ## Acuminator Version Policy
 
@@ -38,8 +40,8 @@ If one number of the new version number is incremented, then all numbers after i
 
 Acuminator releases are not frequent. Therefore, we do not use any automation to update the Acuminator version and do it manually in the following places:
 
-* In the `Acuminator.Analyzers` and `Acuminator.Utilities` project files, the `<Version>` property
-* In the `AssemblyInfo.cs` file of the `Acuminator.Tests` and `Acuminator.Vsix` projects, in the assembly attributes
+* In the `Acuminator.Analyzers`, `Acuminator.Utilities`, `Acuminator.Runner`, and `Acuminator.Tests` project files, the `<Version>` property. The version of the `Acuminator.Runner` project is also the version of the Acuminator Console Runner .NET tool package
+* In the `AssemblyInfo.cs` file of the `Acuminator.Vsix` project, in the assembly attributes
 * In the `source.extension.vsixmanifest` VSIX manifest file of the `Acuminator.Vsix` project, the `Version` attribute of the `Identity` tag
 * In the `AcuminatorVSPackage.cs` file of the `Acuminator.Vsix` project, the `PackageVersion` constant of the `AcuminatorVSPackage` class
 
@@ -56,3 +58,36 @@ To prepare a new Acuminator release, you need to do the following:
 5. Run all unit tests and make sure that they all pass.
 
 After you complete all these steps, Acuminator can be built and released using its CI pipeline.
+
+## Packing Acuminator Console Runner as a DotNet Tool
+
+Acuminator Console Runner is distributed in two forms that are produced from the same `Acuminator.Runner` project:
+* A standalone console application. The regular build and publish of the project produce the `Acuminator.Runner.exe` executable file with its dependencies.
+* A [.NET tool](https://learn.microsoft.com/en-us/dotnet/core/tools/global-tools) NuGet package `Acuminator.Runner` with the `acuminator` command.
+
+To create the .NET tool package with the `Release` configuration, run the following command from the repository root folder:
+```powershell
+dotnet pack src\Acuminator\Acuminator.Runner\Acuminator.Runner.csproj -c Release -p:SolutionDir="<repo folder>\src" -o "<output folder>"
+```
+The `SolutionDir` property is required when you pack the project outside of the solution because the `Acuminator.Analyzers` project copies its assemblies to a folder relative to `$(SolutionDir)`.
+
+### Validating Packed Acuminator DotNet Tool
+
+To check the package locally before you publish it, install it from the output folder into a separate folder `<tool folder>`:
+https://learn.microsoft.com/en-us/dotnet/core/tools/local-tools-how-to-use
+
+```powershell
+dotnet tool install Acuminator.Runner --tool-path "<tool folder>" --add-source "<output folder>"
+```
+
+Run the Acuminator tool after the installation:
+```powershell
+cd "<tool folder>"
+
+dotnet tool run acuminator "<path to the analyzed solution or project>"
+
+# Another option to run the tool
+dotnet acuminator "<path to the analyzed solution or project>"
+```
+
+The .NET tool package is published to NuGet as a part of the release.
