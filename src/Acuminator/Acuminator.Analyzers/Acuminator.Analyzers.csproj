@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Title>Acuminator Analyzers</Title>
+    <Title>Acuminator.Analyzers</Title>
     <AssemblyTitle>Acuminator.Analyzers</AssemblyTitle>
     <TargetFramework>netstandard2.0</TargetFramework>
     <Version>4.1.0</Version>
