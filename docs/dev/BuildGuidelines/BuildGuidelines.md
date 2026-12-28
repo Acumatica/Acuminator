@@ -66,22 +66,30 @@ Acuminator Console Runner is distributed in two forms that are produced from the
 * A [.NET tool](https://learn.microsoft.com/en-us/dotnet/core/tools/global-tools) NuGet package `Acuminator.Runner` with the `acuminator` command.
 
 To create the .NET tool package with the `Release` configuration, run the following command from the repository root folder:
-```powershell
-dotnet pack src\Acuminator\Acuminator.Runner\Acuminator.Runner.csproj -c Release -p:SolutionDir="<repo folder>\src" -o "<output folder>"
+```bash
+dotnet pack src\Acuminator\Acuminator.Runner\Acuminator.Runner.csproj -c Release -p:SolutionDir="<repo folder>\src\" -o "<output folder>"
 ```
 The `SolutionDir` property is required when you pack the project outside of the solution because the `Acuminator.Analyzers` project copies its assemblies to a folder relative to `$(SolutionDir)`.
 
 ### Validating Packed Acuminator DotNet Tool
 
-To check the package locally before you publish it, install it from the output folder into a separate folder `<tool folder>`:
+To check the package locally before you publish it, you can install the tool from the output folder into a separate folder `<tool folder>`:
 https://learn.microsoft.com/en-us/dotnet/core/tools/local-tools-how-to-use
 
-```powershell
+First, you need to [create a tool manifest file](https://learn.microsoft.com/en-us/dotnet/core/tools/local-tools-how-to-use#create-a-manifest-file) in the `<tool folder>`. 
+You can create it by running the following command:
+```bash
+cd "<tool folder>"
+dotnet new tool-manifest
+```
+
+Then you can install the packed Acuminator tool from the output folder:
+```bash
 dotnet tool install Acuminator.Runner --tool-path "<tool folder>" --add-source "<output folder>"
 ```
 
 Run the Acuminator tool after the installation:
-```powershell
+```bash
 cd "<tool folder>"
 
 dotnet tool run acuminator "<path to the analyzed solution or project>"

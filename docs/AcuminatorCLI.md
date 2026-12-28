@@ -85,7 +85,7 @@ After you clone the repository on another machine, run `dotnet tool restore` to 
 #### Run Tool Once Without Installation
 Starting with `.NET 10.0.100`, you can run `acumintor` .NET tool without a permanent installation using the [dnx](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-tool-exec) command.
 ```bash 
-dnx acuminator -- "<path to solution/project>"
+dnx Acuminator.Runner -- "<path to solution/project>"
 ```
 
 The `dnx` ("dotnet tool exec") command provides a one-shot tool invocation mode for .NET tools which does not modify system's `PATH` environment variable or require permanent installation. 
