@@ -79,7 +79,7 @@ To check the package locally before you publish it, pack it with a unique prerel
 NuGet does not download a package again if a package with the same ID and version is already present in its cache. A unique version guarantees that you install the package that you have just packed.
 The `PackageVersion` property changes only the version of the package. The versions of the assemblies stay the same.
 ```powershell
-dotnet pack src\Acuminator\Acuminator.Runner\Acuminator.Runner.csproj -c Release -p:SolutionDir="<repo folder>\src/" -p:PackageVersion="<package version>" -o "<output folder>"
+dotnet pack "<repo folder>\src\Acuminator\Acuminator.Runner\Acuminator.Runner.csproj" -c Release -p:SolutionDir="<repo folder>\src/" -p:PackageVersion="<package version>" -o "<output folder>"
 ```
 
 Install the packed tool from the output folder into a separate folder `<tool folder>`. The `--tool-path` option installs the tool into the specified folder instead of the global tools location:

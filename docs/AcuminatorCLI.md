@@ -60,25 +60,20 @@ To update the globally installed tool, run `dotnet tool update -g Acuminator.Run
 
 #### Install Tool Locally.
 
-Install the tool locally for a directory and its subdirectories. 
-This approach requires you to [create a tool manifest file](https://learn.microsoft.com/en-us/dotnet/core/tools/local-tools-how-to-use#create-a-manifest-file) first in the directory. 
-You can create it by running the following command:
-```bash 
-dotnet new tool-manifest
-```
-
-After the creation of the tool manifest file, you can install the tool locally for the directory and its subdirectories.
+Use the following command to install the tool locally for a directory and its subdirectories.
 ```bash
 dotnet tool install Acuminator.Runner
 ```
 
-Then you can run the `acuminator` local tool.
+Then you can run the `acuminator` local tool with either `dotnet acuminator` or `dotnet tool run acuminator` commands.
 ```bash
 dotnet acuminator "<path to solution/project>"
 dotnet tool run acuminator "<path to solution/project>"
 ```
-  
-The approach with the local installation is convenient for CI/CD pipelines because the tool and its version are pinned in the tool manifest file which is committed to the repository.
+
+The local installation approach uses a [tool manifest file](https://learn.microsoft.com/en-us/dotnet/core/tools/local-tools-how-to-use#create-a-manifest-file) with a list of .NET tools available in the directory. 
+You don't need to create the manifest file yourself. The `dotnet tool install` command will create it automatically if it does not exist in the directory. 
+This is convenient for CI/CD pipelines because the tool and its version are pinned in the tool manifest file which usually is committed to the repository.
 All repository maintainers can easily use the same set of .NET tools and CI/CD pipelines that use those tools. There is no need for the initial setup of the tools on each machine.
 After you clone the repository on another machine, run `dotnet tool restore` to install the tools listed in the manifest. 
 
