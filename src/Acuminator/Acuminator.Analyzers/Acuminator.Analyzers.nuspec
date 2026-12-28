@@ -13,7 +13,7 @@
     <icon>packageIcon.png</icon>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <description>Code analyzers that help to find and fix common developer issues related to Acumatica Framework</description>
-    <releaseNotes>https://github.com/Acumatica/Acuminator/blob/master/docs/ReleaseNotes.md</releaseNotes>
+    <releaseNotes>https://github.com/Acumatica/Acuminator/blob/dev/docs/ReleaseNotes.md</releaseNotes>
     <copyright>Copyright © 2017-2027 Acumatica, Inc.</copyright>
     <tags>Acumatica, Acuminator, roslyn</tags>
     <developmentDependency>true</developmentDependency>
