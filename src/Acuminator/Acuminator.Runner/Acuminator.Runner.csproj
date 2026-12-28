@@ -58,12 +58,6 @@
       <InternalsVisibleTo Include="Acuminator.Tests" />
   </ItemGroup>
 	<ItemGroup>
-	  <Content Include="Resources\acumatica.ico">
-	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-	    <Pack>False</Pack>
-	  </Content>
-	</ItemGroup>
-	<ItemGroup>
 		<PackageReference Include="CommandLineParser" Version="2.9.1" />
 		<PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.16" />
 		<PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.9.0" />
