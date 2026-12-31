@@ -18,10 +18,10 @@
     <NoWarn>$(NoWarn);CS0168</NoWarn>
   </PropertyGroup>
   <PropertyGroup>
-    <PackageLicenseUrl>https://github.com/Acumatica/Acuminator/blob/dev/LICENSE</PackageLicenseUrl>
     <PackageProjectUrl>https://github.com/Acumatica/Acuminator</PackageProjectUrl>
     <RepositoryUrl>https://github.com/Acumatica/Acuminator</RepositoryUrl>
     <PackageReleaseNotes>https://github.com/Acumatica/Acuminator/blob/dev/docs/ReleaseNotes.md</PackageReleaseNotes>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
   </PropertyGroup>
   <PropertyGroup>
     <DebugType>embedded</DebugType>
@@ -35,6 +35,9 @@
     <None Remove="BannedApi\Data\BannedApis.txt" />
   </ItemGroup>
   <ItemGroup>
+	<Content Include="..\..\..\LICENSE" Pack="True" CopyToOutputDirectory="PreserveNewest" PackagePath="\"/>
+  </ItemGroup>
+  <ItemGroup>
     <EmbeddedResource Include="BannedApi\Data\BannedApis.txt">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </EmbeddedResource>
@@ -44,6 +47,7 @@
     <EmbeddedResource Include="DiagnosticSuppression\IO\Validation\XmlSchema\SuppressionFileSchema.xsd" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.16" />
     <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="3.3.4" PrivateAssets="all" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="3.11.0" PrivateAssets="all" />
     <PackageReference Include="PolySharp" Version="1.15.0">

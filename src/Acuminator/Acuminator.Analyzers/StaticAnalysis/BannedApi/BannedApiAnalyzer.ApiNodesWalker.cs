@@ -288,10 +288,10 @@ public partial class BannedApiAnalyzer
 			{
 				var overridesChain = nonTypeSymbol.GetOverridden();
 
-				foreach (var overridenSymbol in overridesChain)
+				foreach (var overriddenSymbol in overridesChain)
 				{
-					if (_apiBanInfoRetriever.GetInfoForApi(overridenSymbol) is ApiSearchResult bannedOverridenSymbolInfo)
-						return bannedOverridenSymbolInfo;
+					if (_apiBanInfoRetriever.GetInfoForApi(overriddenSymbol) is ApiSearchResult bannedOverriddenSymbolInfo)
+						return bannedOverriddenSymbolInfo;
 				}
 			}
 
@@ -326,6 +326,9 @@ public partial class BannedApiAnalyzer
 
 		private bool ReportApi(ISymbol symbolToReport, ApiSearchResult banApiInfo, Location? location, bool checkIfAllowed)
 		{
+			if (banApiInfo.ApiFoundInDB.RawApiData.IsNullOrWhiteSpace() || banApiInfo.ApiFoundInDB.Kind == ApiKind.Undefined)
+				return false;
+
 			if (checkIfAllowed && IsAllowedApi(symbolToReport))
 				return false;
 

@@ -12,7 +12,6 @@ using Serilog;
 using Serilog.Events;
 
 using Acuminator.Runner.Analysis;
-using Acuminator.Runner.Analysis.CodeSources;
 using Acuminator.Runner.Input;
 using Acuminator.Runner.Utilities;
 using Acuminator.Utilities.Common;
@@ -30,7 +29,8 @@ namespace Acuminator.Runner
 			{
 				ParserResult<CommandLineOptions> argsParsingResult = Parser.Default.ParseArguments<CommandLineOptions>(args);
 				RunResult runResult = await argsParsingResult.MapResult(parsedFunc: RunValidationWithParsedOptionsAsync,
-																		notParsedFunc: OnParsingErrorsAsync);
+																		notParsedFunc: OnParsingErrorsAsync)
+															 .ConfigureAwait(false);
 				return runResult.ToExitCode();
 			}
 			catch (Exception e)
@@ -44,27 +44,37 @@ namespace Acuminator.Runner
 			}
 		}
 
-		private static Task<RunResult> RunValidationWithParsedOptionsAsync(CommandLineOptions commandLineOptions)
+		private static async Task<RunResult> RunValidationWithParsedOptionsAsync(CommandLineOptions commandLineOptions)
 		{
 			var logger = TryInitalizeLogger(commandLineOptions);
 
 			if (logger == null)
-				return Task.FromResult(RunResult.RunTimeError);
+				return RunResult.RunTimeError;
 
 			Log.Logger = logger;
+			bool useNonInteractiveMode = commandLineOptions.UseNonInteractiveMode;
 
-			if (commandLineOptions.UseNonInteractiveMode)
+			if (Console.IsInputRedirected)
 			{
-				return RunValidation(CancellationToken.None);
+				logger.Information("Cannot subscribe to the interactive console cancellation. Console input stream was redirected.");
+				useNonInteractiveMode = true;
+			}
+
+			if (useNonInteractiveMode)
+			{
+				var nonInteractiveValidationResult = await RunValidationAsync(CancellationToken.None).ConfigureAwait(false);
+				return nonInteractiveValidationResult;
 			}
 			else
 			{
 				using var consoleCancellationSubscription = new ConsoleCancellationSubscription(logger);
-				return RunValidation(consoleCancellationSubscription.CancellationToken);
+				var interactiveValidationResult = await RunValidationAsync(consoleCancellationSubscription.CancellationToken)
+															.ConfigureAwait(false);
+				return interactiveValidationResult;
 			}
 			
 			//------------------------------------------Local Function-------------------------------------------
-			async Task<RunResult> RunValidation(CancellationToken cancellation)
+			async Task<RunResult> RunValidationAsync(CancellationToken cancellation)
 			{
 				AnalysisContext? analysisContext = CreateAnalysisContextFromCommandLineArguments(commandLineOptions);
 

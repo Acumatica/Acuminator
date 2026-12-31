@@ -1,8 +1,14 @@
 ﻿#nullable enable
+using System;
+
 using Acuminator.Utilities.BannedApi.Model;
 
-using Xunit;
 using FluentAssertions;
+
+using PX.Common;
+using PX.Objects.CS;
+
+using Xunit;
 
 namespace Acuminator.Tests.Tests.StaticAnalysis.BannedApi
 {
@@ -29,12 +35,22 @@ namespace Acuminator.Tests.Tests.StaticAnalysis.BannedApi
 											   ApiBanKind expectedBanKind, string expectedBanReason)
 		{
 			var parsedApi = new Api(rawApiData);
-
+			
 			parsedApi.RawApiData.Should().Be(rawApiData);
 			parsedApi.FullTypeName.Should().Be(expectedFullTypeName);
 			parsedApi.Kind.Should().Be(expectedApiKind);
 			parsedApi.BanKind.Should().Be(expectedBanKind);
 			parsedApi.BanReason.Should().Be(expectedBanReason);
+		}
+
+		[Theory]
+		[InlineData("!:System-AppDomain ISV Usage of the AppDomain type is forbidden in Acumatica customizations.")]
+		public void Api_ErrorRawData_ThrowsOnParsing(string rawApiData)
+		{
+			Func<string, Api> factory = rawData => new Api(rawData);
+
+			factory.Invoking(f => f(rawApiData))
+				   .Should().Throw<ArgumentException>();
 		}
 	}
 }

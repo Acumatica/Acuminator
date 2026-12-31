@@ -1,17 +1,18 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+
+using Acuminator.Runner.Input;
+using Acuminator.Runner.Resources;
+using Acuminator.Utilities.Common;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.MSBuild;
 
 using Serilog;
-
-using Acuminator.Runner.Input;
-using Acuminator.Runner.Resources;
-using Acuminator.Utilities.Common;
 
 namespace Acuminator.Runner.Analysis
 {
@@ -78,8 +79,7 @@ namespace Acuminator.Runner.Analysis
 				return RunResult.RunTimeError;
 			}
 
-			_logger.Information(Messages.SuccessfullyLoadedCodeSourceAtPathStatusMessage, analysisContext.CodeSource.Location);
-			_logger.Debug(Messages.LoadedProjectsCount_Information, solution.ProjectIds.Count);
+			LogSolutionLoadResult(analysisContext, workspace, solution);
 
 			_logger.Information(Messages.InitializeAcuminatorAnalyzersStatusMessage);
 			var solutionValidator = AcuminatorAnalysisSolutionValidator.CreateSolutionValidator(analysisContext, _logger);
@@ -93,6 +93,22 @@ namespace Acuminator.Runner.Analysis
 
 			_logger.Information(Messages.SuccessfullyFinishedSolutionValidationStatusMessage);
 			return validationResult;
+		}
+
+		private void LogSolutionLoadResult(AnalysisContext analysisContext, MSBuildWorkspace workspace, Solution solution)
+		{
+			int loadFailuresCount = workspace.Diagnostics.Count(diagnostic => diagnostic.Kind == WorkspaceDiagnosticKind.Failure);
+
+			if (loadFailuresCount == 0)
+			{
+				_logger.Information(Messages.SuccessfullyLoadedCodeSourceAtPathStatusMessage, analysisContext.CodeSource.Location);
+			}
+			else
+			{
+				_logger.Warning(Messages.PartiallyLoadedCodeSourceAtPathStatusMessage, analysisContext.CodeSource.Location, loadFailuresCount);
+			}
+
+			_logger.Information(Messages.LoadedProjectsCount_Information, solution.ProjectIds.Count);
 		}
 
 		private void OnCodeSourceLoadError(WorkspaceDiagnosticEventArgs e)

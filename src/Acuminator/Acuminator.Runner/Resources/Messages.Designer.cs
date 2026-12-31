@@ -304,6 +304,15 @@ namespace Acuminator.Runner.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The code source &quot;{CodeSourcePath}&quot; was loaded with {FailuresCount} error(s). Some projects may not have been loaded correctly, so the report may be incomplete..
+        /// </summary>
+        internal static string PartiallyLoadedCodeSourceAtPathStatusMessage {
+            get {
+                return ResourceManager.GetString("PartiallyLoadedCodeSourceAtPathStatusMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The {ProjectName} project does not reference Acumatica Framework. Validation can not be performed.
         /// </summary>
         internal static string ProjectDoesNotReferenceAcumaticaPlatformValidationError {

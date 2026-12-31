@@ -4,18 +4,17 @@
     <id>Acuminator.Analyzers</id>
     <version>1.0.0.0</version>
     <title>Acuminator.Analyzers</title>
-    <summary>Code Analyzers for Acumatica Framework</summary>
-    <authors>Acumatica</authors>
-    <owners>Acumatica</owners>
-    <licenseUrl>https://github.com/Acumatica/Acuminator/blob/master/LICENSE</licenseUrl>
+    <summary>Acuminator Code Analyzers for Acumatica Framework</summary>
+    <authors>Acumatica, Inc</authors>
+    <owners>Acumatica, Inc</owners>
+    <license type="file">LICENSE</license>
     <projectUrl>https://github.com/Acumatica/Acuminator</projectUrl>
     <repository url="https://github.com/Acumatica/Acuminator" />
     <icon>packageIcon.png</icon>
-    <iconUrl>https://raw.githubusercontent.com/Acumatica/Acuminator/master/src/Acuminator/Acuminator.Analyzers/packageIcon.png</iconUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <description>Code analyzers that help to find and fix common developer issues related to Acumatica Framework</description>
-    <releaseNotes>https://github.com/Acumatica/Acuminator/blob/master/docs/ReleaseNotes.md</releaseNotes>
-    <copyright>Copyright © 2017-2023 Acumatica, Inc.</copyright>
+    <releaseNotes>https://github.com/Acumatica/Acuminator/blob/dev/docs/ReleaseNotes.md</releaseNotes>
+    <copyright>Copyright © 2017-2027 Acumatica, Inc.</copyright>
     <tags>Acumatica, Acuminator, roslyn</tags>
     <developmentDependency>true</developmentDependency>
   </metadata>
@@ -24,5 +23,6 @@
     <file src="*.dll" target="analyzers\dotnet\cs" exclude="**\Microsoft.CodeAnalysis.*;**\System.Collections.Immutable.*;**\System.Reflection.Metadata.*;**\System.Composition.*" />
     <file src="tools\*.ps1" target="tools\" />
     <file src="packageIcon.png" target="" />
+    <file src="LICENSE" />
   </files>
 </package>
